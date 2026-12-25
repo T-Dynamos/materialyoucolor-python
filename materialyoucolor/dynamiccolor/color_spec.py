@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from functools import lru_cache
 from typing import Literal
 
 from materialyoucolor.contrast.contrast import Contrast
@@ -87,6 +88,14 @@ class ColorSpecDelegate(ABC):
     This is used to allow for different color constraints for different spec
     versions.
     """
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        # Colors ask for each other all the time, so build each one only once
+        for color_name in COLOR_NAMES:
+            method = cls.__dict__.get(color_name)
+            if method:
+                setattr(cls, color_name, lru_cache(maxsize=None)(method))
 
     # define them dynamically
     for color_name in COLOR_NAMES:
