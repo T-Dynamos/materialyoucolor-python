@@ -6,7 +6,7 @@ from pathlib import Path
 
 from setuptools import find_packages, setup
 
-OPTIONS = ["PURE_PYTHON"]
+OPTIONS = ["PURE_PYTHON", "STATIC_LIBCXX"]
 
 for option in OPTIONS:
     globals()[option] = False
@@ -32,11 +32,22 @@ cmdclass = {}
 if not PURE_PYTHON:
     from pybind11.setup_helpers import Pybind11Extension, build_ext
 
+    link_args = []
+    if STATIC_LIBCXX:
+        # Keep only the used parts of libc++ and don't export its symbols
+        link_args = [
+            "-static-libstdc++",
+            "-Wl,--exclude-libs,ALL",
+            "-Wl,--gc-sections",
+            "-Wl,--strip-all",
+        ]
+
     ext_modules = [
         Pybind11Extension(
             "materialyoucolor.quantize.celebi",
             sorted(glob("materialyoucolor/quantize/*.cc")),
             cxx_std=17,
+            extra_link_args=link_args,
         )
     ]
     cmdclass = {"build_ext": build_ext}
