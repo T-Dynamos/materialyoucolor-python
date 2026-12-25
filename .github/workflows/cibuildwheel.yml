@@ -9,11 +9,15 @@ env:
 
 jobs:
   build_wheels:
-    name: Build wheels on ${{ matrix.os }}
+    name: Build wheels on ${{ matrix.os }} (${{ matrix.platform }})
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+        platform: [auto]
+        include:
+          - os: ubuntu-latest
+            platform: android
 
     steps:
     - uses: actions/checkout@v6
@@ -32,6 +36,10 @@ jobs:
       run: python -m cibuildwheel --output-dir wheelhouse
       env:
         CIBW_BUILD_VERBOSITY: 1
+        CIBW_PLATFORM: ${{ matrix.platform }}
+        CIBW_ARCHS_ANDROID: "arm64_v8a x86_64"
+        # The tests need Pillow, which has no Android wheels on PyPI
+        CIBW_TEST_SKIP: "*-android_*"
         CIBW_SKIP: "cp38-*"
         CIBW_ARCHS_MACOS: "x86_64 arm64"
         CIBW_BEFORE_TEST: >
@@ -46,7 +54,7 @@ jobs:
 
     - uses: actions/upload-artifact@v6
       with:
-        name: cibuildwheel-wheels-${{ matrix.os }}
+        name: cibuildwheel-wheels-${{ matrix.os }}-${{ matrix.platform }}
         path: wheelhouse/*.whl
 
   build_sdist:
