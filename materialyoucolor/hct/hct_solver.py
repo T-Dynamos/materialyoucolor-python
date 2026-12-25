@@ -1,6 +1,7 @@
 import math
 from functools import lru_cache
 
+from materialyoucolor.config import SOLVER_CACHE_SIZE
 from materialyoucolor.hct.cam16 import Cam16
 from materialyoucolor.hct.viewing_conditions import ViewingConditions
 from materialyoucolor.utils.color_utils import (
@@ -572,7 +573,7 @@ class HctSolver:
         return 0
 
     @staticmethod
-    @lru_cache(maxsize=1024)
+    @lru_cache(maxsize=SOLVER_CACHE_SIZE)
     def solve_to_int(hue_degrees: float, chroma: float, lstar: float) -> int:
         if chroma < 0.0001 or lstar < 0.0001 or lstar > 99.9999:
             return argb_from_lstar(lstar)

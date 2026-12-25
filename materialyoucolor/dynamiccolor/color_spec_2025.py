@@ -4,6 +4,7 @@ import copy
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
+from materialyoucolor.config import BEST_TONE_CACHE_SIZE
 from materialyoucolor.dynamiccolor.color_spec_2021 import (
     ColorSpecDelegateImpl2021,
 )
@@ -41,7 +42,7 @@ def t_min_c(
     return clamp_double(lower_bound, upper_bound, answer)
 
 
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=BEST_TONE_CACHE_SIZE)
 def find_best_tone_for_chroma(
     hue: float, chroma: float, tone: float, by_decreasing_tone: bool
 ) -> float:
