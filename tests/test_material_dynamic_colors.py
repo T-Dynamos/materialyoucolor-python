@@ -39,3 +39,10 @@ def test_material_dynamic_colors_all_specs():
         p_tone_d = mdc.primary.get_hct(scheme_d).tone
         on_p_tone_d = mdc.on_primary.get_hct(scheme_d).tone
         assert Contrast.ratio_of_tones(p_tone_d, on_p_tone_d) >= 4.5
+
+
+def test_colors_are_built_only_once():
+    for spec in ["2021", "2025", "2026"]:
+        first = MaterialDynamicColors(spec=spec).all_colors
+        second = MaterialDynamicColors(spec=spec).all_colors
+        assert all(a is b for a, b in zip(first, second))
