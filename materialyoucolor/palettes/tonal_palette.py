@@ -90,9 +90,9 @@ class TonalPalette:
         red2 = (argb2 >> 16) & 0xFF
         green2 = (argb2 >> 8) & 0xFF
         blue2 = argb2 & 0xFF
-        red = round((red1 + red2) / 2)
-        green = round((green1 + green2) / 2)
-        blue = round((blue1 + blue2) / 2)
+        red = (red1 + red2 + 1) // 2
+        green = (green1 + green2 + 1) // 2
+        blue = (blue1 + blue2 + 1) // 2
         return (
             (0xFF << 24) | ((red & 0xFF) << 16) | ((green & 0xFF) << 8) | (blue & 0xFF)
         )

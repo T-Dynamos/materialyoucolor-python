@@ -18,6 +18,11 @@ def test_tonal_palette_of_blue():
     assert blue.tone(0) == 0xFF000000
 
 
+def test_tone_99_of_yellow():
+    # The average of the tones 98 and 100, rounded like in the TypeScript version
+    assert TonalPalette.from_int(0xFFBFD840).tone(99) == 0xFFFBFFE0
+
+
 def test_core_palette_of_blue():
     core = CorePalette.of(0xFF0000FF)
     assert core.a1.tone(100) == 0xFFFFFFFF
