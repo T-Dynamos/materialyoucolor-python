@@ -1,7 +1,10 @@
 import pytest
+from materialyoucolor.dynamiccolor.color_spec import COLOR_NAMES
 from materialyoucolor.dynamiccolor.dynamic_scheme import DynamicScheme
+from materialyoucolor.dynamiccolor.material_dynamic_colors import MaterialDynamicColors
 from materialyoucolor.dynamiccolor.variant import Variant
 from materialyoucolor.hct.hct import Hct
+from materialyoucolor.hct.hct_solver import HctSolver
 from materialyoucolor.scheme import (
     SchemeContent,
     SchemeExpressive,
@@ -89,3 +92,19 @@ def test_scheme_multi_source_color_support():
     assert scheme.source_color_hcts == [hct1, hct2]
     assert scheme.source_color_hct == hct1
     assert scheme.source_color_argb == hct1.to_int()
+
+
+def test_same_scheme_is_solved_once():
+    def get_colors():
+        scheme = SchemeTonalSpot(
+            Hct.from_int(0xFF4678B4), False, 0.0, spec_version="2025"
+        )
+        return [
+            getattr(MaterialDynamicColors, name).get_argb(scheme)
+            for name in COLOR_NAMES
+        ]
+
+    colors = get_colors()
+    solved = HctSolver.solve_to_int.cache_info().misses
+    assert get_colors() == colors
+    assert HctSolver.solve_to_int.cache_info().misses == solved
