@@ -38,6 +38,10 @@ jobs:
         CIBW_BUILD_VERBOSITY: 1
         CIBW_PLATFORM: ${{ matrix.platform }}
         CIBW_ARCHS_ANDROID: "arm64_v8a x86_64"
+        # The app provides libc++_shared.so, don't bundle a second copy
+        CIBW_REPAIR_WHEEL_COMMAND_ANDROID: >
+          auditwheel repair --exclude libc++_shared.so
+          --ldpaths {ldpaths} -w {dest_dir} {wheel}
         # The tests need Pillow, which has no Android wheels on PyPI
         CIBW_TEST_SKIP: "*-android_*"
         CIBW_SKIP: "cp38-*"
